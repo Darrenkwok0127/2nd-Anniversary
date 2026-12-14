@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>12.27 我們的兩週年紀念日 🐾</title>
+  <style>
+    /* ============================================================
+       Apple Product Page 視覺系統 × 線條小狗
+       ============================================================ */
+    :root {
+      --bg-page: #fbfbfd;
+      --bg-stage: #f5f5f7;
+      --ink-dark: #1d1d1f;
+      --ink-muted: #6e6e73;
+      --accent-pink: #ff5c8a;
+      --accent-gold: #c89666;
+      --glass: rgba(251, 251, 253, 0.78);
+      --radius-frame: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+        "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--ink-dark);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* 關鍵：使用 overflow-x: clip 而非 hidden，確保手機版 position: sticky 100% 順暢運作 */
+    body {
+      overflow-x: clip;
+      line-height: 1.5;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* 頂部進度條 */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-pink));
+      z-index: 1200;
+    }
+
+    /* Apple 毛玻璃導覽列 */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      padding: 10px 14px;
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-brand {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+    }
+
+    .month-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+    }
+    .month-pills::-webkit-scrollbar { display: none; }
+
+    .month-pill {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.045);
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .month-pill.active,
+    .month-pill:hover {
+      background: var(--ink-dark);
+      color: #ffffff;
+    }
+
+    /* ============================================================
+       左右兩側真實線條小狗 GIF（隨滾動微幅視差浮動）
+       ============================================================ */
+    .side-deco {
+      position: fixed;
+      top: 50%;
+      z-index: 600;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      will-change: transform;
+    }
+
+    .side-deco.left { left: 16px; transform: translateY(-50%); }
+    .side-deco.right { right: 16px; transform: translateY(-50%); }
+
+    .deco-bubble {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--ink-dark);
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      white-space: nowrap;
+    }
+
+    .deco-gif-card {
+      width: 108px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1.5px solid rgba(29, 29, 31, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.09);
+    }
+
+    @media (max-width: 960px) {
+      .side-deco {
+        top: auto;
+        bottom: 14px;
+      }
+      .side-deco.left { left: 8px; transform: none; }
+      .side-deco.right { right: 8px; transform: none; }
+      .deco-bubble { display: none; }
+      .deco-gif-card {
+        width: 60px;
+        border-radius: 14px;
+        opacity: 0.94;
+      }
+    }
+
+    /* ============================================================
+       Apple 滾動驅動 Hero 舞台（200svh 滾動軌道 + Canvas 序列）
+       ============================================================ */
+    .hero-track {
+      position: relative;
+      height: 195svh;
+    }
+
+    .hero-sticky {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 64px 24px 32px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #fff5f7 0%, #fbfbfd 65%);
+    }
+
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform, opacity;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent-pink);
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(255, 92, 138, 0.14);
+    }
+
+    .hero-gif-wrap {
+      width: min(195px, 50vw);
+      border-radius: 26px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      margin-bottom: 20px;
+      pointer-events: none;
+    }
+
+    /* Apple 銳利漸層字體遮罩 */
+    .apple-headline {
+      font-size: clamp(2.4rem, 8.5vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #1d1d1f 15%, #5e5e66 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.98rem, 3.2vw, 1.25rem);
+      font-weight: 500;
+      color: var(--ink-muted);
+      max-width: 500px;
+      letter-spacing: -0.015em;
+      margin-bottom: 26px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .stat-chip {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      padding: 8px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.05);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .stat-chip span { color: var(--accent-pink); }
+
+    .scroll-cue {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+      animation: cueBob 2s ease-in-out infinite;
+    }
+
+    @keyframes cueBob {
+      0%, 100% { transform: translateY(0); opacity: 0.7; }
+      50% { transform: translateY(6px); opacity: 1; }
+    }
+
+    /* ============================================================
+       Apple 滾動驅動月份舞台（1月–12月逐張序列切換）
+       ============================================================ */
+    .month-stage-track {
+      position: relative;
+      /* 高度由 JS 依據該月照片數量動態計算 */
+    }
+
+    .month-sticky-viewport {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 68px 18px 28px;
+      overflow: hidden;
+      background: var(--bg-page);
+    }
+
+    /* 偶數月微調暖色底，營造 Apple 章節呼吸感 */
+    .month-stage-track:nth-child(even) .month-sticky-viewport {
+      background: linear-gradient(180deg, #faf7f2 0%, #fbfbfd 100%);
+    }
+
+    .stage-inner {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* 月份銳利標題列 */
+    .stage-header {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .stage-month-title {
+      font-size: clamp(1.55rem, 5.2vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, #1d1d1f 0%, #55555c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .stage-month-en {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+    }
+
+    /* 3D 圖片序列核心舞台 */
+    .sequence-deck {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 54svh;
+      perspective: 1200px;
+    }
+
+    .seq-card {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-frame);
+      overflow: hidden;
+      background: #f2ece4;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      will-change: transform, opacity, clip-path, filter;
+      transform-origin: center center;
+    }
+
+    .seq-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      will-change: transform;
+    }
+
+    /* Apple 硬件質感反光遮罩層（隨滾動掃過畫面） */
+    .seq-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.36) 48%,
+        transparent 72%
+      );
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      will-change: transform, opacity;
+    }
+
+    .seq-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(29, 29, 31, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--ink-muted);
+      gap: 8px;
+      background: linear-gradient(135deg, #faf6f0 0%, #f1e8dc 100%);
+    }
+
+    .photo-placeholder code {
+      background: rgba(0, 0, 0, 0.07);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--ink-dark);
+      font-weight: 600;
+    }
+
+    /* 動態遮罩文字說明區 */
+    .stage-caption-box {
+      width: 100%;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px 8px;
+    }
+
+    .stage-caption-text {
+      font-size: clamp(1.02rem, 3.6vw, 1.24rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-dark);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .stage-caption-date {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-pink);
+      margin-top: 2px;
+    }
+
+    /* Apple 風格序列進度點（可點擊直接跳轉該張照片） */
+    .stage-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.045);
+    }
+
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(29, 29, 31, 0.22);
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stage-dot.active {
+      width: 24px;
+      background: var(--ink-dark);
+    }
+
+    /* ============================================================
+       全螢幕瀏覽燈箱
+       ============================================================ */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 12, 15, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 2200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #ffffff;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-img-wrap {
+      max-width: min(92vw, 840px);
+      max-height: 70vh;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-caption {
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .lightbox-controls { display: flex; gap: 12px; }
+
+    .lb-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ============================================================
+       底部可點擊 3D 動畫信封
+       ============================================================ */
+    .letter-section {
+      min-height: 92svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 90px 20px 110px;
+      background: linear-gradient(180deg, var(--bg-page) 0%, #fff2f5 100%);
+      text-align: center;
+    }
+
+    .letter-section h2 {
+      font-size: clamp(1.8rem, 6vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      margin-bottom: 10px;
+    }
+
+    .letter-hint {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      margin-bottom: 44px;
+    }
+
+    .envelope-stage { perspective: 1000px; }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(320px, 84vw);
+      height: 210px;
+      cursor: pointer;
+      transition: transform 0.35s ease;
+    }
+
+    .envelope-wrapper:hover { transform: translateY(-6px); }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: #f3e5d8;
+      border-radius: 14px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.13);
+      border: 2px solid var(--ink-dark);
+    }
+
+    .envelope-paper-preview {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      height: 170px;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1.5px solid var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 2;
+    }
+
+    .envelope-wrapper.opened .envelope-paper-preview {
+      transform: translateY(-88px);
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    .envelope-front::before,
+    .envelope-front::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+
+    .envelope-front::before {
+      left: 0;
+      border-width: 105px 0 105px 165px;
+      border-color: transparent transparent transparent #faefe4;
+    }
+
+    .envelope-front::after {
+      right: 0;
+      border-width: 105px 165px 105px 0;
+      border-color: transparent #f6e7d8 transparent transparent;
+    }
+
+    .envelope-bottom-flap {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 115px;
+      background: #fff9f2;
+      clip-path: polygon(0 100%, 50% 0, 100% 100%);
+      border-bottom: 2px solid var(--ink-dark);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 120px;
+      background: #f0dfd0;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.3s;
+      z-index: 5;
+      border-top: 2px solid var(--ink-dark);
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 96px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent-pink);
+      border: 2px solid var(--ink-dark);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      z-index: 6;
+      box-shadow: 0 8px 18px rgba(255, 92, 138, 0.36);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+
+    .letter-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 29, 31, 0.58);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 2500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .letter-modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-sheet {
+      background: #fffdf9;
+      border: 2px solid var(--ink-dark);
+      border-radius: 24px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 82svh;
+      overflow-y: auto;
+      padding: 32px 26px;
+      text-align: left;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.24);
+      transform: translateY(36px) scale(0.94);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .letter-modal.show .letter-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-sheet h3 { font-size: 1.45rem; margin-bottom: 16px; }
+
+    .letter-body p {
+      margin-bottom: 14px;
+      font-size: 1rem;
+      line-height: 1.85;
+      color: #333336;
+    }
+
+    .letter-signature {
+      margin-top: 24px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--accent-pink);
+    }
+
+    .close-letter-btn {
+      margin-top: 24px;
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: var(--ink-dark);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .heart-particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.3rem;
+      z-index: 3000;
+      animation: popHeart 1.3s ease-out forwards;
+    }
+
+    @keyframes popHeart {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; }
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 16px 36px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      background: #fff2f5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">🐾 12.27 兩週年</div>
+      <div class="month-pills" id="monthPills"></div>
+    </div>
+  </nav>
+
+  <!-- 左側真實線條小狗 GIF -->
+  <aside class="side-deco left" id="decoLeft" aria-hidden="true">
+    <div class="deco-bubble">小白：兩週年快樂！🤍</div>
+    <div class="deco-gif-card">
+      <div class="tenor-gif-embed"
+           data-postid="5788767893494163174"
+           data-share-method="host"
+           data-aspect-ratio="1"
+           data-width="100%">
+        <a href="https://tenor.com/view/%E7%B7%9A%E6%A2%9D%E5%B0%8F%E7%8B%97-gif-5788767893494163174">線條小狗 GIF</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右側真實線條小狗 GIF -->
+  <aside class="side-deco right" id="decoRight" aria-hidden="true">
+    <div class="deco-bubble">小金毛：一直陪著你 🤎</div>
+    <div class="deco-gif-card">
+      <div class="tenor-gif-embed"
+           data-postid="5842099822226829886"
+           data-share-method="host"
+           data-aspect-ratio="1"
+           data-width="100%">
+        <a href="https://tenor.com/view/%E7%B7%9A%E6%A2%9D%E5%B0%8F%E7%8B%97-gif-5842099822226829886">線條小狗 GIF</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Apple 滾動驅動 Hero 舞台（含 Canvas 序列動畫） -->
+  <header class="hero-track" id="heroTrack">
+    <div class="hero-sticky">
+      <canvas id="heroCanvas"></canvas>
+      <div class="hero-content" id="heroContent">
+        <div class="hero-badge">DEC 27 · 2ND ANNIVERSARY</div>
+        <div class="hero-gif-wrap">
+          <div class="tenor-gif-embed"
+               data-postid="2654926745256760084"
+               data-share-method="host"
+               data-aspect-ratio="1.06667"
+               data-width="100%">
+            <a href="https://tenor.com/view/%E7%B7%9A%E6%A2%9D%E5%B0%8F%E7%8B%97-gif-2654926745256760084">線條小狗 Sticker</a>
+          </div>
+        </div>
+        <h1 class="apple-headline">兩週年快樂</h1>
+        <p class="hero-sub">慢慢往下滑動，像翻閱電影影格一樣，逐格重溫我們 1 月到 12 月的每個瞬間。</p>
+        <div class="hero-stats">
+          <div class="stat-chip">紀念日 <span>12月27日</span></div>
+          <div class="stat-chip">相伴 <span>730 天</span></div>
+          <div class="stat-chip">12 個月 <span>逐格播放</span></div>
+        </div>
+        <div class="scroll-cue">向下滑動展開故事 ↓</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1月–12月 Apple 滾動驅動圖片序列舞台 -->
+  <main id="stagesRoot"></main>
+
+  <!-- 全螢幕燈箱 -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-img-wrap">
+      <img id="lightboxImg" src="" alt="回憶照片" />
+    </div>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <div class="lightbox-controls">
+      <button class="lb-btn" id="lbPrev">← 上一張</button>
+      <button class="lb-btn" id="lbClose">關閉</button>
+      <button class="lb-btn" id="lbNext">下一張 →</button>
+    </div>
+  </div>
+
+  <!-- 底部可點擊 3D 動畫信封 -->
+  <section class="letter-section" id="letterSection">
+    <h2>給最愛的你 💌</h2>
+    <p class="letter-hint">輕點愛心蠟封，打開這封兩週年限定情書</p>
+    <div class="envelope-stage">
+      <div class="envelope-wrapper" id="envelopeBtn" role="button" tabindex="0" aria-label="打開信封">
+        <div class="envelope-back"></div>
+        <div class="envelope-paper-preview">
+          <div style="font-size:1.4rem; margin-bottom:4px;">🐾 🤍 🤎</div>
+          <div style="font-weight:700; font-size:0.95rem;">To My Favorite Person</div>
+          <div style="font-size:0.78rem; color:#6e6e73;">12月27日 · 兩週年快樂</div>
+        </div>
+        <div class="envelope-front"></div>
+        <div class="envelope-bottom-flap"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal">❤</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       💌【高亮區域 1：在這裡修改你的信件內容！】
+       ===================================================================== -->
+  <div class="letter-modal" id="letterModal">
+    <div class="letter-sheet">
+      <h3>親愛的寶貝，兩週年快樂！🐾</h3>
+      <div class="letter-body">
+        <p>不知不覺，我們已經一起走過第二個 12 月 27 日了。</p>
+        <p>整理這一年 1 月到 12 月的照片時，發現最珍貴的從來不是去了多遠的地方，而是每張照片裡，你都在我身邊笑著。</p>
+        <p>就像線條小狗的小白和小金毛一樣，偶爾調皮撒嬌、偶爾鬧鬧脾氣，但轉頭永遠知道對方會在那裡溫柔接住自己。</p>
+        <p>謝謝你這兩年的包容與偏愛。未來的第三年、第四年、很多很多年，也請繼續多多指教喔！</p>
+        <!-- 💡 想多寫幾段：直接複製上面一整行 <p>...</p> 貼上即可 -->
+      </div>
+      <div class="letter-signature">
+        永遠愛你的 [你的名字]<br />
+        2026年12月27日
+      </div>
+      <button class="close-letter-btn" id="closeLetterBtn">收起信件 🤍</button>
+    </div>
+  </div>
+
+  <footer>
+    Made with love for our 2nd Anniversary · 12.27 🐾
+  </footer>
+
+  <!-- Tenor 官方嵌入腳本 -->
+  <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+
+  <script>
+    /* =====================================================================
+       📸【高亮區域 2：在這裡加入你的照片！】（1月到12月，每月預設 5 張）
+       - 新增照片：在該月 photos: [...] 內多加一行，滾動動畫會自動延長！
+       - 刪除照片：刪掉該行即可，進度點與張數會自動更新！
+       ===================================================================== */
+    const GALLERY_DATA = [
+      {
+        month: 1, title: "一月", en: "January",
+        photos: [
+          { src: "photos/01-1.jpg", caption: "一月的第 1 個美好瞬間", date: "01.01" },
+          { src: "photos/01-2.jpg", caption: "一起迎接新年的第一份快樂", date: "01.08" },
+          { src: "photos/01-3.jpg", caption: "冬天裡最暖的牽手", date: "01.15" },
+          { src: "photos/01-4.jpg", caption: "偷偷拍下可愛的你", date: "01.21" },
+          { src: "photos/01-5.jpg", caption: "一月的小確幸收尾", date: "01.28" }
+        ]
+      },
+      {
+        month: 2, title: "二月", en: "February",
+        photos: [
+          { src: "photos/02-1.jpg", caption: "二月的甜蜜約會", date: "02.03" },
+          { src: "photos/02-2.jpg", caption: "情人節快樂！", date: "02.14" },
+          { src: "photos/02-3.jpg", caption: "一起吃喜歡的食物", date: "02.18" },
+          { src: "photos/02-4.jpg", caption: "像小白和小金毛一樣黏在一起", date: "02.22" },
+          { src: "photos/02-5.jpg", caption: "二月的溫柔日常", date: "02.27" }
+        ]
+      },
+      {
+        month: 3, title: "三月", en: "March",
+        photos: [
+          { src: "photos/03-1.jpg", caption: "春天的微風與你", date: "03.05" },
+          { src: "photos/03-2.jpg", caption: "週末小出遊", date: "03.11" },
+          { src: "photos/03-3.jpg", caption: "笑得超開心的合照", date: "03.16" },
+          { src: "photos/03-4.jpg", caption: "散步途中發現的小店", date: "03.22" },
+          { src: "photos/03-5.jpg", caption: "三月的美好紀錄", date: "03.29" }
+        ]
+      },
+      {
+        month: 4, title: "四月", en: "April",
+        photos: [
+          { src: "photos/04-1.jpg", caption: "四月的第一張合影", date: "04.04" },
+          { src: "photos/04-2.jpg", caption: "午後咖啡廳時光", date: "04.10" },
+          { src: "photos/04-3.jpg", caption: "一起看過的風景", date: "04.16" },
+          { src: "photos/04-4.jpg", caption: "平凡卻閃閃發光的一天", date: "04.22" },
+          { src: "photos/04-5.jpg", caption: "四月回憶收藏", date: "04.28" }
+        ]
+      },
+      {
+        month: 5, title: "五月", en: "May",
+        photos: [
+          { src: "photos/05-1.jpg", caption: "五月的晴朗好天氣", date: "05.02" },
+          { src: "photos/05-2.jpg", caption: "一起去打卡的新地方", date: "05.09" },
+          { src: "photos/05-3.jpg", caption: "520 快樂 🤍", date: "05.20" },
+          { src: "photos/05-4.jpg", caption: "鏡頭裡最愛的笑臉", date: "05.24" },
+          { src: "photos/05-5.jpg", caption: "五月的浪漫剪影", date: "05.30" }
+        ]
+      },
+      {
+        month: 6, title: "六月", en: "June",
+        photos: [
+          { src: "photos/06-1.jpg", caption: "初夏的味道", date: "06.03" },
+          { src: "photos/06-2.jpg", caption: "一起躲雨也很開心", date: "06.10" },
+          { src: "photos/06-3.jpg", caption: "吃冰降溫的午後", date: "06.16" },
+          { src: "photos/06-4.jpg", caption: "傍晚的日落與你", date: "06.22" },
+          { src: "photos/06-5.jpg", caption: "上半年完美的句點", date: "06.29" }
+        ]
+      },
+      {
+        month: 7, title: "七月", en: "July",
+        photos: [
+          { src: "photos/07-1.jpg", caption: "盛夏七月開啟", date: "07.04" },
+          { src: "photos/07-2.jpg", caption: "陽光和你都很耀眼", date: "07.11" },
+          { src: "photos/07-3.jpg", caption: "夏夜散步", date: "07.18" },
+          { src: "photos/07-4.jpg", caption: "一起解鎖新美食", date: "07.23" },
+          { src: "photos/07-5.jpg", caption: "七月限定快樂", date: "07.30" }
+        ]
+      },
+      {
+        month: 8, title: "八月", en: "August",
+        photos: [
+          { src: "photos/08-1.jpg", caption: "八月的夏日冒險", date: "08.05" },
+          { src: "photos/08-2.jpg", caption: "超級喜歡這張合照", date: "08.12" },
+          { src: "photos/08-3.jpg", caption: "吹著冷氣窩在一起", date: "08.18" },
+          { src: "photos/08-4.jpg", caption: "笑到停不下來的一天", date: "08.24" },
+          { src: "photos/08-5.jpg", caption: "八月的尾聲", date: "08.30" }
+        ]
+      },
+      {
+        month: 9, title: "九月", en: "September",
+        photos: [
+          { src: "photos/09-1.jpg", caption: "秋風輕輕吹起的九月", date: "09.04" },
+          { src: "photos/09-2.jpg", caption: "一起逛街的週末", date: "09.11" },
+          { src: "photos/09-3.jpg", caption: "月圓人團圓的中秋", date: "09.17" },
+          { src: "photos/09-4.jpg", caption: "互相拍下的搞怪照", date: "09.23" },
+          { src: "photos/09-5.jpg", caption: "九月的溫馨碎片", date: "09.29" }
+        ]
+      },
+      {
+        month: 10, title: "十月", en: "October",
+        photos: [
+          { src: "photos/10-1.jpg", caption: "十月的微涼好時光", date: "10.03" },
+          { src: "photos/10-2.jpg", caption: "一起出門看風景", date: "10.10" },
+          { src: "photos/10-3.jpg", caption: "最喜歡牽著你的手", date: "10.17" },
+          { src: "photos/10-4.jpg", caption: "晚餐後的散步時光", date: "10.24" },
+          { src: "photos/10-5.jpg", caption: "十月的可愛紀錄", date: "10.31" }
+        ]
+      },
+      {
+        month: 11, title: "十一月", en: "November",
+        photos: [
+          { src: "photos/11-1.jpg", caption: "十一月的溫暖擁抱", date: "11.05" },
+          { src: "photos/11-2.jpg", caption: "天冷了，一起吃火鍋", date: "11.11" },
+          { src: "photos/11-3.jpg", caption: "倒數兩週年的期待", date: "11.17" },
+          { src: "photos/11-4.jpg", caption: "街角燈火與你的側臉", date: "11.23" },
+          { src: "photos/11-5.jpg", caption: "十一月的幸福瞬間", date: "11.29" }
+        ]
+      },
+      {
+        month: 12, title: "十二月", en: "December",
+        photos: [
+          { src: "photos/12-1.jpg", caption: "最期待的十二月來了", date: "12.05" },
+          { src: "photos/12-2.jpg", caption: "街上亮起聖誕燈飾", date: "12.14" },
+          { src: "photos/12-3.jpg", caption: "一起過聖誕節 🎄", date: "12.25" },
+          { src: "photos/12-4.jpg", caption: "12月27日 · 我們兩週年了！", date: "12.27" },
+          { src: "photos/12-5.jpg", caption: "未完待續的下一章 🤍", date: "12.27" }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       Apple 滾動驅動引擎（Scroll-Driven Animation + Sequence Scrubbing）
+       ===================================================================== */
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const pillsEl = document.getElementById("monthPills");
+    const stagesRoot = document.getElementById("stagesRoot");
+    const flatPhotos = [];
+    const stageControllers = [];
+
+    // 1. 建立 1月–12月 固定滾動舞台
+    GALLERY_DATA.forEach((group) => {
+      const pill = document.createElement("a");
+      pill.href = `#month-${group.month}`;
+      pill.className = "month-pill";
+      pill.dataset.month = group.month;
+      pill.textContent = `${group.month}月`;
+      pillsEl.appendChild(pill);
+
+      const n = group.photos.length;
+      const track = document.createElement("section");
+      track.className = "month-stage-track";
+      track.id = `month-${group.month}`;
+      // 依據照片張數自動計算滾動軌道長度（每張約 72svh，滑起來最跟手）
+      track.style.height = `${Math.max(160, n * 72 + 55)}svh`;
+
+      const viewport = document.createElement("div");
+      viewport.className = "month-sticky-viewport";
+
+      const inner = document.createElement("div");
+      inner.className = "stage-inner";
+      inner.innerHTML = `
+        <div class="stage-header">
+          <h2 class="stage-month-title">${String(group.month).padStart(2, "0")} · ${group.title}</h2>
+          <span class="stage-month-en">${group.en}</span>
+        </div>
+        <div class="sequence-deck"></div>
+        <div class="stage-caption-box">
+          <div class="stage-caption-text"></div>
+          <div class="stage-caption-date"></div>
+        </div>
+        <div class="stage-dots"></div>
+      `;
+
+      const deck = inner.querySelector(".sequence-deck");
+      const capText = inner.querySelector(".stage-caption-text");
+      const capDate = inner.querySelector(".stage-caption-date");
+      const dotsEl = inner.querySelector(".stage-dots");
+
+      const cards = [];
+      const dots = [];
+
+      group.photos.forEach((photo, idx) => {
+        const globalIdx = flatPhotos.length;
+        flatPhotos.push({ ...photo, monthTitle: group.title });
+
+        const card = document.createElement("div");
+        card.className = "seq-card";
+        card.style.zIndex = idx + 1;
+        card.innerHTML = `
+          <img src="${photo.src}" alt="${photo.caption}" loading="lazy" />
+          <div class="seq-sheen"></div>
+          <span class="seq-badge">${group.month}月 · ${idx + 1} / ${n}</span>
+        `;
+
+        const img = card.querySelector("img");
+        img.addEventListener("error", () => {
+          card.innerHTML = `
+            <div class="photo-placeholder">
+              <div style="font-size:2rem;">📷 🐾</div>
+              <div>請將照片放入以下路徑：</div>
+              <code>${photo.src}</code>
+            </div>
+            <div class="seq-sheen"></div>
+            <span class="seq-badge">${group.month}月 · ${idx + 1} / ${n}</span>
+          `;
+        });
+
+        card.addEventListener("click", () => openLightbox(globalIdx));
+        deck.appendChild(card);
+        cards.push(card);
+
+        const dot = document.createElement("button");
+        dot.className = "stage-dot";
+        dot.setAttribute("aria-label", `跳至第 ${idx + 1} 張`);
+        dot.addEventListener("click", () => {
+          const scrollable = track.offsetHeight - window.innerHeight;
+          const targetProgress = n > 1 ? idx / (n - 1) : 0;
+          const targetY = track.offsetTop + targetProgress * scrollable;
+          window.scrollTo({ top: targetY, behavior: "smooth" });
+        });
+        dotsEl.appendChild(dot);
+        dots.push(dot);
+      });
+
+      viewport.appendChild(inner);
+      track.appendChild(viewport);
+      stagesRoot.appendChild(track);
+
+      stageControllers.push({
+        month: group.month,
+        photos: group.photos,
+        track,
+        cards,
+        dots,
+        capText,
+        capDate,
+        pill,
+        lastActiveIdx: -1
+      });
+    });
+
+    const letterPill = document.createElement("a");
+    letterPill.href = "#letterSection";
+    letterPill.className = "month-pill";
+    letterPill.textContent = "💌 信封";
+    pillsEl.appendChild(letterPill);
+
+    // 2. Hero Canvas 序列繪製（隨滾動進度即時繪製光環與線條粒子）
+    const heroTrack = document.getElementById("heroTrack");
+    const heroContent = document.getElementById("heroContent");
+    const heroCanvas = document.getElementById("heroCanvas");
+    const ctx = heroCanvas.getContext("2d");
+
+    function resizeHeroCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      heroCanvas.width = window.innerWidth * dpr;
+      heroCanvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeHeroCanvas();
+    window.addEventListener("resize", resizeHeroCanvas);
+
+    function drawHeroSequence(p) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      // 隨滾動擴散的三重 Apple 極簡光環
+      const cx = w / 2;
+      const cy = h * 0.44;
+      for (let i = 0; i < 3; i++) {
+        const radius = (90 + i * 75) * (1 + p * 1.45);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = i === 1
+          ? `rgba(255, 92, 138, ${0.18 * (1 - p * 0.85)})`
+          : `rgba(200, 150, 102, ${0.15 * (1 - p * 0.85)})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // 隨滾動向外放射的極簡愛心點
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + p * 0.9;
+        const dist = 110 + p * Math.min(w, h) * 0.45 + (i % 3) * 32;
+        const x = cx + Math.cos(angle) * dist;
+        const y = cy + Math.sin(angle) * dist;
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5 + (i % 2) * 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = i % 2 === 0
+          ? `rgba(255, 92, 138, ${0.35 * (1 - p * 0.8)})`
+          : `rgba(29, 29, 31, ${0.14 * (1 - p * 0.8)})`;
+        ctx.fill();
+      }
+    }
+
+    // 3. 主滾動驅動迴圈（requestAnimationFrame 60fps）
+    const decoLeft = document.getElementById("decoLeft");
+    const decoRight = document.getElementById("decoRight");
+    let ticking = false;
+
+    function updateAllAnimations() {
+      ticking = false;
+      const scrollY = window.scrollY;
+      const vh = window.innerHeight;
+      const totalScroll = document.documentElement.scrollHeight - vh;
+
+      // 頂部進度條
+      document.getElementById("scrollProgress").style.width =
+        totalScroll > 0 ? `${(scrollY / totalScroll) * 100}%` : "0%";
+
+      // 左右線條小狗微幅視差呼吸感
+      const wave = Math.sin(scrollY * 0.008) * 10;
+      if (window.innerWidth > 960) {
+        decoLeft.style.transform = `translate3d(0, calc(-50% + ${wave}px), 0)`;
+        decoRight.style.transform = `translate3d(0, calc(-50% - ${wave}px), 0)`;
+      } else {
+        decoLeft.style.transform = `translate3d(0, ${wave * 0.35}px, 0)`;
+        decoRight.style.transform = `translate3d(0, ${-wave * 0.35}px, 0)`;
+      }
+
+      // Hero 滾動進度（0 -> 1）
+      const heroRect = heroTrack.getBoundingClientRect();
+      const heroScrollable = Math.max(1, heroTrack.offsetHeight - vh);
+      const heroP = clamp(-heroRect.top / heroScrollable, 0, 1);
+      if (heroRect.bottom > -100) {
+        drawHeroSequence(heroP);
+        const scale = 1 + heroP * 0.14;
+        const opacity = clamp(1 - heroP * 1.35, 0, 1);
+        heroContent.style.transform = `translate3d(0, ${-heroP * 48}px, 0) scale(${scale})`;
+        heroContent.style.opacity = opacity;
+      }
+
+      // 各月份圖片序列逐張滾動驅動
+      stageControllers.forEach((ctrl) => {
+        const rect = ctrl.track.getBoundingClientRect();
+        const inView = rect.top <= vh * 0.45 && rect.bottom >= vh * 0.45;
+        ctrl.pill.classList.toggle("active", inView);
+
+        // 僅在視窗附近更新，確保手機端極致省電順暢
+        if (rect.bottom < -vh || rect.top > vh * 2) return;
+
+        const scrollable = Math.max(1, ctrl.track.offsetHeight - vh);
+        const progress = clamp(-rect.top / scrollable, 0, 1);
+        const n = ctrl.photos.length;
+        const floatIdx = n > 1 ? progress * (n - 1) : 0;
+        const activeIdx = Math.round(floatIdx);
+
+        ctrl.cards.forEach((card, i) => {
+          const delta = floatIdx - i; // 0 = 目前主角，負數 = 尚未進場，正數 = 退場變深
+          const sheen = card.querySelector(".seq-sheen");
+          const img = card.querySelector("img");
+
+          if (delta <= -1) {
+            card.style.opacity = "0";
+            card.style.pointerEvents = "none";
+            card.style.transform = "translate3d(0, 64px, 0) scale(0.92)";
+            card.style.clipPath = "inset(100% 0% 0% 0% round 28px)";
+            card.style.filter = "none";
+          } else if (delta < 0) {
+            // 進場中：Apple 遮罩向上展開 + 立體放大 + 反光掃過
+            const t = 1 + delta; // 0 -> 1
+            const ease = 1 - Math.pow(1 - t, 3);
+            const maskTop = (1 - ease) * 100;
+            card.style.opacity = `${clamp(ease * 1.15, 0, 1)}`;
+            card.style.pointerEvents = t > 0.5 ? "auto" : "none";
+            card.style.transform = `translate3d(0, ${(1 - ease) * 44}px, 0) scale(${0.93 + 0.07 * ease})`;
+            card.style.clipPath = `inset(${maskTop}% 0% 0% 0% round 28px)`;
+            card.style.filter = "none";
+            if (img) img.style.transform = `scale(${1.12 - 0.12 * ease})`;
+            if (sheen) {
+              sheen.style.opacity = `${Math.sin(ease * Math.PI) * 0.9}`;
+              sheen.style.transform = `translate3d(${(ease - 0.5) * 120}%, 0, 0)`;
+            }
+          } else if (delta <= 1) {
+            // 主角停留 -> 隨下一張覆蓋而向後景深縮退
+            const t = delta; // 0 -> 1
+            card.style.opacity = `${1 - t * 0.88}`;
+            card.style.pointerEvents = t < 0.5 ? "auto" : "none";
+            card.style.transform = `translate3d(0, ${-t * 28}px, 0) scale(${1 - t * 0.09})`;
+            card.style.clipPath = "inset(0% 0% 0% 0% round 28px)";
+            card.style.filter = `blur(${t * 5}px)`;
+            if (img) img.style.transform = "scale(1)";
+            if (sheen) sheen.style.opacity = "0";
+          } else {
+            card.style.opacity = "0";
+            card.style.pointerEvents = "none";
+            card.style.filter = "none";
+          }
+        });
+
+        if (activeIdx !== ctrl.lastActiveIdx) {
+          ctrl.lastActiveIdx = activeIdx;
+          const p = ctrl.photos[activeIdx];
+          ctrl.capText.textContent = p.caption;
+          ctrl.capDate.textContent = `${ctrl.month}月 · ${p.date}`;
+          ctrl.dots.forEach((d, idx) => d.classList.toggle("active", idx === activeIdx));
+        }
+      });
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!ticking) {
+        requestAnimationFrame(updateAllAnimations);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    // 初始化畫面
+    updateAllAnimations();
+
+    // 4. 全螢幕燈箱
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    const lbCaption = document.getElementById("lightboxCaption");
+    let currentIndex = 0;
+
+    function openLightbox(index) {
+      currentIndex = index;
+      updateLightbox();
+      lightbox.classList.add("open");
+    }
+
+    function updateLightbox() {
+      const item = flatPhotos[currentIndex];
+      lbImg.src = item.src;
+      lbCaption.textContent = `${item.monthTitle} · ${item.caption} (${item.date})`;
+    }
+
+    document.getElementById("lbPrev").onclick = () => {
+      currentIndex = (currentIndex - 1 + flatPhotos.length) % flatPhotos.length;
+      updateLightbox();
+    };
+    document.getElementById("lbNext").onclick = () => {
+      currentIndex = (currentIndex + 1) % flatPhotos.length;
+      updateLightbox();
+    };
+    document.getElementById("lbClose").onclick = () => lightbox.classList.remove("open");
+
+    // 5. 底部可點擊 3D 動畫信封
+    const envelopeBtn = document.getElementById("envelopeBtn");
+    const letterModal = document.getElementById("letterModal");
+    const closeLetterBtn = document.getElementById("closeLetterBtn");
+
+    function spawnHearts(x, y) {
+      const icons = ["🤍", "🤎", "💗", "🐾", "✨"];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("span");
+        el.className = "heart-particle";
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty("--dx", `${(Math.random() - 0.5) * 190}px`);
+        el.style.setProperty("--dy", `${-60 - Math.random() * 150}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }
+    }
+
+    function triggerEnvelope() {
+      const rect = envelopeBtn.getBoundingClientRect();
+      envelopeBtn.classList.add("opened");
+      spawnHearts(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      setTimeout(() => letterModal.classList.add("show"), 650);
+    }
+
+    envelopeBtn.addEventListener("click", triggerEnvelope);
+    envelopeBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") triggerEnvelope();
+    });
+
+    function closeLetter() {
+      letterModal.classList.remove("show");
+      setTimeout(() => envelopeBtn.classList.remove("opened"), 300);
+    }
+
+    closeLetterBtn.addEventListener("click", closeLetter);
+    letterModal.addEventListener("click", (e) => {
+      if (e.target === letterModal) closeLetter();
+    });
+  </script>
+</body>
+</html>
