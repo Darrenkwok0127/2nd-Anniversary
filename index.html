@@ -347,18 +347,20 @@
       color: var(--accent-gold);
     }
 
-    /* 3D 圖片序列核心舞台 */
+    /* 3D 圖片序列核心舞台（固定高度 + 自動置中，直橫切換不跳動） */
     .sequence-deck {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 54svh;
+      height: min(58svh, 500px);
+      display: grid;
+      place-items: center;
       perspective: 1200px;
     }
 
     .seq-card {
-      position: absolute;
-      inset: 0;
+      grid-area: 1 / 1;
+      width: 100%;
+      height: 100%;
       border-radius: var(--radius-frame);
       overflow: hidden;
       background: #f2ece4;
@@ -831,16 +833,15 @@
       <div class="hero-content" id="heroContent">
         <div class="hero-badge">DEC 27 · 2ND ANNIVERSARY</div>
         <div class="hero-gif-wrap">
-          <div class="tenor-gif-embed"
-               data-postid="2654926745256760084"
-               data-share-method="host"
-               data-aspect-ratio="1.06667"
-               data-width="100%">
-            <a href="https://tenor.com/view/%E7%B7%9A%E6%A2%9D%E5%B0%8F%E7%8B%97-gif-2654926745256760084">線條小狗 Sticker</a>
-          </div>
+          <div class="tenor-gif-embed" 
+            data-postid="518048555990649367" 
+            data-share-method="host" 
+            data-aspect-ratio="0.969163" 
+            data-width="100%">
+            <a href="https://tenor.com/view/lp-gif-518048555990649367">Lp GIF</a>from <a href="https://tenor.com/search/lp-gifs">Lp GIFs</a></div> <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
         </div>
-        <h1 class="apple-headline">兩週年快樂</h1>
-        <p class="hero-sub">慢慢往下滑動，像翻閱電影影格一樣，逐格重溫我們 1 月到 12 月的每個瞬間。</p>
+        <h1 class="apple-headline">兩週年快樂！</h1>
+        <p class="hero-sub">慢慢向下睇，有Sapiggu精心挑選嘅相🐷，重溫我哋今年嘅回憶🐷❤️。</p>
         <div class="hero-stats">
           <div class="stat-chip">紀念日 <span>12月27日</span></div>
           <div class="stat-chip">相伴 <span>730 天</span></div>
@@ -946,7 +947,7 @@
         month: 3, title: "三月", en: "March",
         photos: [
           { src: "photos/03-1.jpg", caption: "春天的微風與你", date: "03.05" },
-          { src: "photos/03-2.jpg", caption: "週末小出遊", date: "03.11" },
+          { src: "photos/03-2.jpeg", caption: "週末小出遊", date: "03.11" },
           { src: "photos/03-3.jpg", caption: "笑得超開心的合照", date: "03.16" },
           { src: "photos/03-4.jpg", caption: "散步途中發現的小店", date: "03.22" },
           { src: "photos/03-5.jpg", caption: "三月的美好紀錄", date: "03.29" }
@@ -1019,7 +1020,7 @@
           { src: "photos/10-2.jpg", caption: "一起出門看風景", date: "10.10" },
           { src: "photos/10-3.jpg", caption: "最喜歡牽著你的手", date: "10.17" },
           { src: "photos/10-4.jpg", caption: "晚餐後的散步時光", date: "10.24" },
-          { src: "photos/10-5.jpg", caption: "十月的可愛紀錄", date: "10.31" }
+          { src: "photos/10-5.png", caption: "十月的可愛紀錄", date: "10.31" }
         ]
       },
       {
@@ -1028,15 +1029,15 @@
           { src: "photos/11-1.jpg", caption: "十一月的溫暖擁抱", date: "11.05" },
           { src: "photos/11-2.jpg", caption: "天冷了，一起吃火鍋", date: "11.11" },
           { src: "photos/11-3.jpg", caption: "倒數兩週年的期待", date: "11.17" },
-          { src: "photos/11-4.jpg", caption: "街角燈火與你的側臉", date: "11.23" },
-          { src: "photos/11-5.jpg", caption: "十一月的幸福瞬間", date: "11.29" }
+          { src: "photos/11-4.png", caption: "街角燈火與你的側臉", date: "11.23" },
+          { src: "photos/11-5.png", caption: "十一月的幸福瞬間", date: "11.29" } 
         ]
       },
       {
         month: 12, title: "十二月", en: "December",
         photos: [
-          { src: "photos/12-1.jpg", caption: "最期待的十二月來了", date: "12.05" },
-          { src: "photos/12-2.jpg", caption: "街上亮起聖誕燈飾", date: "12.14" },
+          { src: "photos/12-1.jpg", caption: "可愛嘅貓仔", date: "12.04" },
+          { src: "photos/12-2.jpg", caption: "Sapig買俾我嘅衫🐷", date: "12.12" },
           { src: "photos/12-3.jpg", caption: "一起過聖誕節 🎄", date: "12.25" },
           { src: "photos/12-4.jpg", caption: "12月27日 · 我們兩週年了！", date: "12.27" },
           { src: "photos/12-5.jpg", caption: "未完待續的下一章 🤍", date: "12.27" }
@@ -1052,6 +1053,28 @@
     const stagesRoot = document.getElementById("stagesRoot");
     const flatPhotos = [];
     const stageControllers = [];
+        // 自動依照片真實直向／橫向比例縮放卡片，完整顯示不裁切
+    const cardRatios = [];
+    function fitCardSize(card, deck, ratio) {
+      const maxW = deck.clientWidth;
+      const maxH = deck.clientHeight;
+      if (!maxW || !maxH) return;
+      // 限制極端比例（0.52 ~ 1.85），避免超長截圖過窄
+      const safeRatio = clamp(ratio, 0.52, 1.85);
+      let w = maxW;
+      let h = w / safeRatio;
+      if (h > maxH) {
+        h = maxH;
+        w = h * safeRatio;
+      }
+      card.style.width = `${Math.round(w)}px`;
+      card.style.height = `${Math.round(h)}px`;
+    }
+
+    function refitAllCards() {
+      cardRatios.forEach((item) => fitCardSize(item.card, item.deck, item.ratio));
+    }
+    window.addEventListener("resize", refitAllCards);
 
     // 1. 建立 1月–12月 固定滾動舞台
     GALLERY_DATA.forEach((group) => {
@@ -1109,6 +1132,20 @@
         `;
 
         const img = card.querySelector("img");
+                // 預設先用 4:3 佔位，等照片載入完成後自動切換成真實直向或橫向比例
+        const ratioRecord = { card, deck, ratio: 4 / 3 };
+        cardRatios.push(ratioRecord);
+
+        const applyNaturalRatio = () => {
+          if (img.naturalWidth && img.naturalHeight) {
+            ratioRecord.ratio = img.naturalWidth / img.naturalHeight;
+            fitCardSize(card, deck, ratioRecord.ratio);
+          }
+        };
+
+        img.addEventListener("load", applyNaturalRatio);
+        if (img.complete && img.naturalWidth) applyNaturalRatio();
+
         img.addEventListener("error", () => {
           card.innerHTML = `
             <div class="photo-placeholder">
@@ -1324,6 +1361,7 @@
     }, { passive: true });
 
     // 初始化畫面
+    refitAllCards();
     updateAllAnimations();
 
     // 4. 全螢幕燈箱
