@@ -83,6 +83,37 @@
       letter-spacing: -0.025em;
       white-space: nowrap;
     }
+        .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: all 0.2s ease;
+    }
+
+    .home-btn:hover,
+    .home-btn:active {
+      background: var(--ink-dark);
+      color: #ffffff;
+      border-color: var(--ink-dark);
+    }
+
+    @media (max-width: 480px) {
+      .nav-brand {
+        display: none;
+      }
+    }
 
     .month-pills {
       display: flex;
@@ -794,6 +825,7 @@
   <nav class="navbar">
     <div class="nav-inner">
       <div class="nav-brand">🐾 12.27 兩週年</div>
+      <button type="button" class="home-btn" id="backToTopBtn" aria-label="回到最上方">↑ 主頁</button>
       <div class="month-pills" id="monthPills"></div>
     </div>
   </nav>
@@ -869,14 +901,14 @@
 
   <!-- 底部可點擊 3D 動畫信封 -->
   <section class="letter-section" id="letterSection">
-    <h2>給最愛的你 💌</h2>
-    <p class="letter-hint">輕點愛心蠟封，打開這封兩週年限定情書</p>
+    <h1>💌</h1>
+    <p class="letter-hint">禁一吓個心心就可以打開寫俾Sapig嘅兩週年信🐷</p>
     <div class="envelope-stage">
       <div class="envelope-wrapper" id="envelopeBtn" role="button" tabindex="0" aria-label="打開信封">
         <div class="envelope-back"></div>
         <div class="envelope-paper-preview">
           <div style="font-size:1.4rem; margin-bottom:4px;">🐾 🤍 🤎</div>
-          <div style="font-weight:700; font-size:0.95rem;">To My Favorite Person</div>
+          <div style="font-weight:700; font-size:0.95rem;">To My Sapigpig</div>
           <div style="font-size:0.78rem; color:#6e6e73;">12月27日 · 兩週年快樂</div>
         </div>
         <div class="envelope-front"></div>
@@ -892,19 +924,19 @@
        ===================================================================== -->
   <div class="letter-modal" id="letterModal">
     <div class="letter-sheet">
-      <h3>親愛的寶貝，兩週年快樂！🐾</h3>
+      <h3>親愛嘅小白/小豬/Sapig/Sapigpig：🐷</h3>
       <div class="letter-body">
-        <p>不知不覺，我們已經一起走過第二個 12 月 27 日了。</p>
-        <p>整理這一年 1 月到 12 月的照片時，發現最珍貴的從來不是去了多遠的地方，而是每張照片裡，你都在我身邊笑著。</p>
+        <p>不知不覺，我們已經一齊走行到嚟第二個 12 月 27 啦啦啦啦‼️‼️</p>
+        <p>係咪睇返啲相先發覺我哋今年真係去咗好多唔同嘅地方玩呢hehe🐷 你雞毛我搵返1月-12月嘅相出嚟一個一個放返上去呢個網站度等你可以重溫返我哋今年嘅活動，係咪巧靚呢整得hehehe🐷</p>
         <p>就像線條小狗的小白和小金毛一樣，偶爾調皮撒嬌、偶爾鬧鬧脾氣，但轉頭永遠知道對方會在那裡溫柔接住自己。</p>
         <p>謝謝你這兩年的包容與偏愛。未來的第三年、第四年、很多很多年，也請繼續多多指教喔！</p>
         <!-- 💡 想多寫幾段：直接複製上面一整行 <p>...</p> 貼上即可 -->
       </div>
       <div class="letter-signature">
-        永遠愛你的 [你的名字]<br />
-        2026年12月27日
+        永遠愛你嘅臭雞毛🐶🐾<br />
+        27-12-2026
       </div>
-      <button class="close-letter-btn" id="closeLetterBtn">收起信件 🤍</button>
+      <button class="close-letter-btn" id="closeLetterBtn">合埋信封 🤍</button>
     </div>
   </div>
 
@@ -995,41 +1027,41 @@
       {
         month: 8, title: "八月", en: "August",
         photos: [
-          { src: "photos/08-1.jpg", caption: "Sapig同Sapiggu一齊去整戒指", date: "08.22" },
-          { src: "photos/08-2.jpg", caption: "超級喜歡這張合照", date: "08.22" },
-          { src: "photos/08-3.jpg", caption: "吹著冷氣窩在一起", date: "08.22" },
-          { src: "photos/08-4.jpg", caption: "笑到停不下來的一天", date: "08.22" },
-          { src: "photos/08-5.jpg", caption: "八月的尾聲", date: "08.27" }
+          { src: "photos/08-1.jpg", caption: "Sapig同Sapiggu一齊去整戒指💍", date: "08.22" },
+          { src: "photos/08-2.jpg", caption: "整完戒指後影張靚靚相📸", date: "08.22" },
+          { src: "photos/08-3.jpg", caption: "攞戒指前去食飯：巧食巧食巧食🐷", date: "08.22" },
+          { src: "photos/08-4.jpg", caption: "最後嘅戒指成品🐷‼️", date: "08.22" },
+          { src: "photos/08-5.jpg", caption: "食班飯果陣嘅合照🐷", date: "08.27" }
         ]
       },
       {
         month: 9, title: "九月", en: "September",
         photos: [
-          { src: "photos/09-1.jpg", caption: "秋風輕輕吹起的九月", date: "09.09" },
-          { src: "photos/09-2.jpg", caption: "一起逛街的週末", date: "09.27" },
-          { src: "photos/09-3.jpg", caption: "月圓人團圓的中秋", date: "09.27" },
-          { src: "photos/09-4.jpg", caption: "互相拍下的搞怪照", date: "09.28" },
-          { src: "photos/09-5.jpg", caption: "九月的溫馨碎片", date: "09.28" }
+          { src: "photos/09-1.jpg", caption: "我巧鍾意呢個sticker🫪🐷🩷", date: "09.09" },
+          { src: "photos/09-2.jpg", caption: "中秋節去大澳玩🥮", date: "09.27" },
+          { src: "photos/09-3.jpg", caption: "Sapiggu影嘅超靚相🦆‼️ 我影嘅相入面Top 3🐷", date: "09.27" },
+          { src: "photos/09-4.jpg", caption: "走去玩畫燈籠🏮", date: "09.28" },
+          { src: "photos/09-5.jpg", caption: "Sapiggu畫嘅小雞毛🐶 雖然唔係巧似🦆", date: "09.28" }
         ]
       },
       {
         month: 10, title: "十月", en: "October",
         photos: [
-          { src: "photos/10-1.jpg", caption: "十月的微涼好時光", date: "10.15" },
-          { src: "photos/10-2.jpg", caption: "一起出門看風景", date: "10.15" },
-          { src: "photos/10-3.jpg", caption: "最喜歡牽著你的手", date: "10.21" },
-          { src: "photos/10-4.jpg", caption: "晚餐後的散步時光", date: "10.26" },
-          { src: "photos/10-5.png", caption: "十月的可愛紀錄", date: "10.28" }
+          { src: "photos/10-1.jpg", caption: "Sapiggu好鍾意用嘅sticker🛎️", date: "10.15" },
+          { src: "photos/10-2.jpg", caption: "Sapiggu幫Sapig買嘢飲🧋‼️", date: "10.15" },
+          { src: "photos/10-3.jpg", caption: "Sapiggu畫畫指示Sapig🐷", date: "10.21" },
+          { src: "photos/10-4.jpg", caption: "Sapig靚靚嘅眼🐷✨✨", date: "10.26" },
+          { src: "photos/10-5.png", caption: "同Sapigpig去食冰🐷🍧", date: "10.28" }
         ]
       },
       {
         month: 11, title: "十一月", en: "November",
         photos: [
-          { src: "photos/11-1.jpg", caption: "十一月的溫暖擁抱", date: "11.08" },
-          { src: "photos/11-2.jpg", caption: "天冷了，一起吃火鍋", date: "11.22" },
-          { src: "photos/11-3.jpg", caption: "倒數兩週年的期待", date: "11.22" },
-          { src: "photos/11-4.png", caption: "街角燈火與你的側臉", date: "11.26" },
-          { src: "photos/11-5.png", caption: "十一月的幸福瞬間", date: "11.26" } 
+          { src: "photos/11-1.jpg", caption: "同Sapigpig飲咗杯好靚又好好飲嘅Harry Potter特飲🐷‼️", date: "11.08" },
+          { src: "photos/11-2.jpg", caption: "Sapiggu同Sapig一家人一諂去海洋公園玩🐷‼️", date: "11.22" },
+          { src: "photos/11-3.jpg", caption: "喺海洋公園夜晚同Sapig一齊影相🐷📸", date: "11.22" },
+          { src: "photos/11-4.png", caption: "700日‼️Sapiggu同Sapig去食三文魚麵🐷", date: "11.26" },
+          { src: "photos/11-5.png", caption: "食完三文魚麵去食甜品食冰🍧🐷‼️", date: "11.26" } 
         ]
       },
       {
@@ -1037,8 +1069,10 @@
         photos: [
           { src: "photos/12-1.jpg", caption: "可愛嘅貓仔🐱", date: "12.04" },
           { src: "photos/12-2.jpg", caption: "Sapig買俾我嘅衫🐷", date: "12.12" },
-          { src: "photos/12-3.jpg", caption: "澳門之旅 Day 1🐷‼️ 🎄", date: "12.25" },
-          { src: "photos/12-4.jpg", caption: "澳門之旅 Day 2🐷‼️", date: "12.27" },
+          { src: "photos/12-3.jpg", caption: "澳門之旅 Day 1🐷‼️ 🎄", date: "12.23" },
+          { src: "photos/12-4.jpg", caption: "澳門之旅 Day 2🐷‼️", date: "12.24" },
+          { src: "photos/12-4.jpg", caption: "Sapiggu第二年參加Sapig屋企Christmas Party！🐷", date: "12.25" },
+          { src: "photos/12-5.jpg", caption: "今日兩週年紀念日🐷‼️", date: "12.26" },
           { src: "photos/12-5.jpg", caption: "今日兩週年紀念日🐷‼️", date: "12.27" }
         ]
       }
@@ -1431,6 +1465,10 @@
     closeLetterBtn.addEventListener("click", closeLetter);
     letterModal.addEventListener("click", (e) => {
       if (e.target === letterModal) closeLetter();
+    });
+        // 點擊「↑ 主頁」平滑滾動回到最上方
+    document.getElementById("backToTopBtn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   </script>
 </body>
