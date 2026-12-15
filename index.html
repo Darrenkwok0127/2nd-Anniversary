@@ -121,6 +121,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       flex: 1;
+      min-width: 0;
     }
     .month-pills::-webkit-scrollbar { display: none; }
 
@@ -335,6 +336,7 @@
       padding: 68px 18px 28px;
       overflow: hidden;
       background: var(--bg-page);
+      contain: layout style paint;
     }
 
     /* 偶數月微調暖色底，營造 Apple 章節呼吸感 */
@@ -397,8 +399,21 @@
       background: #f2ece4;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
       cursor: pointer;
-      will-change: transform, opacity, clip-path, filter;
       transform-origin: center center;
+    }
+
+    .seq-card.is-loading::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, #f2ece4 25%, #faf6f0 50%, #f2ece4 75%);
+      background-size: 200% 100%;
+      animation: cardShimmer 1.3s ease-in-out infinite;
+    }
+
+    @keyframes cardShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     .seq-card img {
@@ -406,7 +421,12 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      will-change: transform;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .seq-card.is-loaded img {
+      opacity: 1;
     }
 
     /* Apple 硬件質感反光遮罩層（隨滾動掃過畫面） */
@@ -421,7 +441,6 @@
       );
       pointer-events: none;
       mix-blend-mode: overlay;
-      will-change: transform, opacity;
     }
 
     .seq-badge {
@@ -870,7 +889,7 @@
             data-share-method="host" 
             data-aspect-ratio="0.969163" 
             data-width="100%">
-            <a href="https://tenor.com/view/lp-gif-518048555990649367">Lp GIF</a>from <a href="https://tenor.com/search/lp-gifs">Lp GIFs</a></div> <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+            <a href="https://tenor.com/view/lp-gif-518048555990649367">Lp GIF</a>from <a href="https://tenor.com/search/lp-gifs">Lp GIFs</a></div>
         </div>
         <h1 class="apple-headline">兩週年紀念日‼️</h1>
         <p class="hero-sub">慢慢向下睇 &nbsp有Sapiggu精心挑選嘅相🐷 重溫我哋今年嘅回憶🐷❤️</p>
@@ -1074,23 +1093,84 @@
           { src: "photos/12-2.jpg", caption: "Sapig買俾我嘅衫🐷", date: "12.12" },
           { src: "photos/12-3.jpg", caption: "澳門之旅 Day 1🐷‼️ 🎄", date: "12.23" },
           { src: "photos/12-4.jpg", caption: "澳門之旅 Day 2🐷‼️", date: "12.24" },
-          { src: "photos/12-4.jpg", caption: "Sapiggu第二年參加Sapig屋企Christmas Party！🐷", date: "12.25" },
-          { src: "photos/12-5.jpg", caption: "今日兩週年紀念日🐷‼️", date: "12.26" },
-          { src: "photos/12-5.jpg", caption: "今日兩週年紀念日🐷‼️", date: "12.27" }
+          { src: "photos/12-5.jpg", caption: "Sapiggu第二年參加Sapig屋企Christmas Party！🐷", date: "12.25" },
+          { src: "photos/12-6.jpg", caption: "今日兩週年紀念日🐷‼️", date: "12.26" },
+          { src: "photos/12-7.jpg", caption: "今日兩週年紀念日🐷‼️", date: "12.27" }
         ]
       }
     ];
 
+    const PHOTO_META = {
+      "photos/01-1.jpg": { opt: "photos-opt/01-1.webp", ratio: 0.75 },
+      "photos/01-2.jpg": { opt: "photos-opt/01-2.webp", ratio: 0.75 },
+      "photos/01-3.jpg": { opt: "photos-opt/01-3.webp", ratio: 0.75 },
+      "photos/01-4.jpg": { opt: "photos-opt/01-4.webp", ratio: 0.75 },
+      "photos/01-5.jpg": { opt: "photos-opt/01-5.webp", ratio: 0.75 },
+      "photos/02-1.jpg": { opt: "photos-opt/02-1.webp", ratio: 1.3333 },
+      "photos/02-2.jpg": { opt: "photos-opt/02-2.webp", ratio: 0.75 },
+      "photos/02-3.jpg": { opt: "photos-opt/02-3.webp", ratio: 0.75 },
+      "photos/02-4.jpg": { opt: "photos-opt/02-4.webp", ratio: 0.75 },
+      "photos/02-5.jpg": { opt: "photos-opt/02-5.webp", ratio: 0.75 },
+      "photos/03-1.jpg": { opt: "photos-opt/03-1.webp", ratio: 0.75 },
+      "photos/03-2.jpeg": { opt: "photos-opt/03-2.webp", ratio: 1.5079 },
+      "photos/03-3.jpg": { opt: "photos-opt/03-3.webp", ratio: 1.5079 },
+      "photos/03-4.jpg": { opt: "photos-opt/03-4.webp", ratio: 0.75 },
+      "photos/03-5.jpg": { opt: "photos-opt/03-5.webp", ratio: 1.3333 },
+      "photos/04-1.jpg": { opt: "photos-opt/04-1.webp", ratio: 0.75 },
+      "photos/04-2.jpg": { opt: "photos-opt/04-2.webp", ratio: 0.75 },
+      "photos/04-3.jpg": { opt: "photos-opt/04-3.webp", ratio: 0.75 },
+      "photos/04-4.jpg": { opt: "photos-opt/04-4.webp", ratio: 0.75 },
+      "photos/04-5.jpg": { opt: "photos-opt/04-5.webp", ratio: 0.75 },
+      "photos/05-1.jpg": { opt: "photos-opt/05-1.webp", ratio: 1.3333 },
+      "photos/05-2.jpg": { opt: "photos-opt/05-2.webp", ratio: 0.75 },
+      "photos/05-3.jpg": { opt: "photos-opt/05-3.webp", ratio: 0.75 },
+      "photos/05-4.jpg": { opt: "photos-opt/05-4.webp", ratio: 0.75 },
+      "photos/05-5.jpg": { opt: "photos-opt/05-5.webp", ratio: 0.9333 },
+      "photos/06-1.jpg": { opt: "photos-opt/06-1.webp", ratio: 0.5625 },
+      "photos/06-2.jpg": { opt: "photos-opt/06-2.webp", ratio: 0.75 },
+      "photos/06-3.jpg": { opt: "photos-opt/06-3.webp", ratio: 0.75 },
+      "photos/06-4.jpg": { opt: "photos-opt/06-4.webp", ratio: 0.75 },
+      "photos/06-5.jpg": { opt: "photos-opt/06-5.webp", ratio: 0.75 },
+      "photos/07-1.jpg": { opt: "photos-opt/07-1.webp", ratio: 0.75 },
+      "photos/07-2.jpg": { opt: "photos-opt/07-2.webp", ratio: 1.3333 },
+      "photos/07-3.jpg": { opt: "photos-opt/07-3.webp", ratio: 1.3333 },
+      "photos/07-4.jpg": { opt: "photos-opt/07-4.webp", ratio: 0.7507 },
+      "photos/07-5.jpg": { opt: "photos-opt/07-5.webp", ratio: 1.5016 },
+      "photos/08-1.jpg": { opt: "photos-opt/08-1.webp", ratio: 0.75 },
+      "photos/08-2.jpg": { opt: "photos-opt/08-2.webp", ratio: 0.75 },
+      "photos/08-3.jpg": { opt: "photos-opt/08-3.webp", ratio: 0.75 },
+      "photos/08-4.jpg": { opt: "photos-opt/08-4.webp", ratio: 0.75 },
+      "photos/08-5.jpg": { opt: "photos-opt/08-5.webp", ratio: 0.75 },
+      "photos/09-1.jpg": { opt: "photos-opt/09-1.webp", ratio: 1.2096 },
+      "photos/09-2.jpg": { opt: "photos-opt/09-2.webp", ratio: 0.6667 },
+      "photos/09-3.jpg": { opt: "photos-opt/09-3.webp", ratio: 0.666 },
+      "photos/09-4.jpg": { opt: "photos-opt/09-4.webp", ratio: 0.75 },
+      "photos/09-5.jpg": { opt: "photos-opt/09-5.webp", ratio: 0.75 },
+      "photos/10-1.jpg": { opt: "photos-opt/10-1.webp", ratio: 1.0715 },
+      "photos/10-2.jpg": { opt: "photos-opt/10-2.webp", ratio: 0.5625 },
+      "photos/10-3.jpg": { opt: "photos-opt/10-3.webp", ratio: 0.4618 },
+      "photos/10-4.jpg": { opt: "photos-opt/10-4.webp", ratio: 0.75 },
+      "photos/10-5.png": { opt: "photos-opt/10-5.webp", ratio: 0.75 },
+      "photos/11-1.jpg": { opt: "photos-opt/11-1.webp", ratio: 0.5625 },
+      "photos/11-2.jpg": { opt: "photos-opt/11-2.webp", ratio: 1.3333 },
+      "photos/11-3.jpg": { opt: "photos-opt/11-3.webp", ratio: 0.75 },
+      "photos/11-4.png": { opt: "photos-opt/11-4.webp", ratio: 0.75 },
+      "photos/11-5.png": { opt: "photos-opt/11-5.webp", ratio: 0.75 },
+      "photos/12-1.jpg": { opt: "photos-opt/12-1.webp", ratio: 0.75 },
+      "photos/12-2.jpg": { opt: "photos-opt/12-2.webp", ratio: 0.5625 }
+    };
+
     /* =====================================================================
-       Apple 滾動驅動引擎（Scroll-Driven Animation + Sequence Scrubbing）
+       Apple 滾動驅動引擎（Scroll-Driven Animation + 智慧預載排程）
        ===================================================================== */
     const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
     const pillsEl = document.getElementById("monthPills");
     const stagesRoot = document.getElementById("stagesRoot");
     const flatPhotos = [];
     const stageControllers = [];
-        // 自動依照片真實直向／橫向比例縮放卡片，完整顯示不裁切
     const cardRatios = [];
+    const allCardLoaders = [];
+
     function fitCardSize(card, deck, ratio) {
       const maxW = deck.clientWidth;
       const maxH = deck.clientHeight;
@@ -1112,20 +1192,153 @@
     }
     window.addEventListener("resize", refitAllCards);
 
+    // 智慧優先級圖片載入與預先解碼排程（確保月與月切換零等待）
+    const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+    const MAX_CONCURRENT = saveData ? 2 : 3;
+    let activeLoads = 0;
+    let priorityQueue = [];
+    let bgCursor = 0;
+    let lastPrioritizedKey = "";
+    let jumpSuppressUntil = 0;
+
+    function loadCardRecord(rec, highPriority) {
+      if (rec.state !== "idle") return;
+      rec.state = "loading";
+      activeLoads++;
+
+      const img = rec.img;
+      img.decoding = "async";
+      if (highPriority && "fetchPriority" in img) {
+        img.fetchPriority = "high";
+      }
+
+      const finishSuccess = () => {
+        const done = () => {
+          if (rec.state === "done" || rec.state === "error") return;
+          rec.state = "done";
+          rec.card.classList.remove("is-loading");
+          rec.card.classList.add("is-loaded");
+          if (img.naturalWidth && img.naturalHeight) {
+            rec.ratioRecord.ratio = img.naturalWidth / img.naturalHeight;
+            fitCardSize(rec.card, rec.deck, rec.ratioRecord.ratio);
+          }
+          activeLoads = Math.max(0, activeLoads - 1);
+          pumpImageQueue();
+        };
+        if (typeof img.decode === "function") {
+          img.decode().then(done, done);
+        } else {
+          done();
+        }
+      };
+
+      const handleError = () => {
+        if (!rec.triedFallback && rec.fallbackSrc && rec.fallbackSrc !== rec.primarySrc) {
+          rec.triedFallback = true;
+          img.src = rec.fallbackSrc;
+          return;
+        }
+        rec.state = "error";
+        rec.card.classList.remove("is-loading");
+        rec.card.innerHTML = `
+          <div class="photo-placeholder">
+            <div style="font-size:2rem;">📷 🐾</div>
+            <div>請將照片放入以下路徑：</div>
+            <code>${rec.fallbackSrc}</code>
+          </div>
+          <div class="seq-sheen"></div>
+          <span class="seq-badge">${rec.month}月 · ${rec.idx + 1} / ${rec.total}</span>
+        `;
+        activeLoads = Math.max(0, activeLoads - 1);
+        pumpImageQueue();
+      };
+
+      img.addEventListener("load", finishSuccess, { once: true });
+      img.addEventListener("error", handleError);
+      img.src = rec.primarySrc;
+
+      if (img.complete && img.naturalWidth > 0) {
+        finishSuccess();
+      }
+    }
+
+    function pumpImageQueue() {
+      while (activeLoads < MAX_CONCURRENT && priorityQueue.length > 0) {
+        const next = priorityQueue.shift();
+        if (next && next.state === "idle") {
+          loadCardRecord(next, true);
+        }
+      }
+      if (!saveData && activeLoads < MAX_CONCURRENT && priorityQueue.length === 0) {
+        while (bgCursor < allCardLoaders.length) {
+          const rec = allCardLoaders[bgCursor++];
+          if (rec.state === "idle") {
+            loadCardRecord(rec, false);
+            break;
+          }
+        }
+      }
+    }
+
+    function prioritizeMonth(monthIdx, focusIdx = 0) {
+      const key = `${monthIdx}:${focusIdx}`;
+      if (key === lastPrioritizedKey) return;
+      lastPrioritizedKey = key;
+
+      const desired = [];
+      const seen = new Set();
+      const pushRec = (rec) => {
+        if (rec && rec.state === "idle" && !seen.has(rec)) {
+          seen.add(rec);
+          desired.push(rec);
+        }
+      };
+
+      const cur = stageControllers[monthIdx];
+      if (cur) {
+        pushRec(cur.loaders[focusIdx]);
+        pushRec(cur.loaders[focusIdx + 1]);
+        pushRec(cur.loaders[focusIdx - 1]);
+        cur.loaders.forEach(pushRec);
+      }
+
+      // 預載下一個月（從頭開始）與上一個月（從尾開始）
+      const nextCtrl = stageControllers[monthIdx + 1];
+      if (nextCtrl) nextCtrl.loaders.forEach(pushRec);
+
+      const prevCtrl = stageControllers[monthIdx - 1];
+      if (prevCtrl) {
+        for (let i = prevCtrl.loaders.length - 1; i >= 0; i--) {
+          pushRec(prevCtrl.loaders[i]);
+        }
+      }
+
+      priorityQueue = desired;
+      pumpImageQueue();
+    }
+
     // 1. 建立 1月–12月 固定滾動舞台
-    GALLERY_DATA.forEach((group) => {
+    GALLERY_DATA.forEach((group, monthIdx) => {
       const pill = document.createElement("a");
       pill.href = `#month-${group.month}`;
       pill.className = "month-pill";
       pill.dataset.month = group.month;
       pill.textContent = `${group.month}月`;
+      pill.addEventListener("click", (e) => {
+        e.preventDefault();
+        const ctrl = stageControllers[monthIdx];
+        if (!ctrl) return;
+        jumpSuppressUntil = performance.now() + 750;
+        prioritizeMonth(monthIdx, 0);
+        window.scrollTo({ top: ctrl.track.offsetTop, behavior: "smooth" });
+      });
       pillsEl.appendChild(pill);
 
       const n = group.photos.length;
       const track = document.createElement("section");
       track.className = "month-stage-track";
       track.id = `month-${group.month}`;
-      // 依據照片張數自動計算滾動軌道長度（每張約 72svh，滑起來最跟手）
+      // 依據照片張數自動計算滾動軌道長度（每張約 70svh，滑起來最跟手）
       track.style.height = `${Math.max(160, n * 70 + 55)}svh`;
 
       const viewport = document.createElement("div");
@@ -1153,46 +1366,43 @@
 
       const cards = [];
       const dots = [];
+      const loaders = [];
 
       group.photos.forEach((photo, idx) => {
         const globalIdx = flatPhotos.length;
-        flatPhotos.push({ ...photo, monthTitle: group.title });
+        const meta = PHOTO_META[photo.src];
+        const primarySrc = meta ? meta.opt : photo.src;
+        const initialRatio = meta ? meta.ratio : 4 / 3;
+        flatPhotos.push({ ...photo, optSrc: primarySrc, monthTitle: group.title });
 
         const card = document.createElement("div");
-        card.className = "seq-card";
+        card.className = "seq-card is-loading";
         card.style.zIndex = idx + 1;
         card.innerHTML = `
-          <img src="${photo.src}" alt="${photo.caption}" loading="lazy" />
+          <img alt="${photo.caption}" />
           <div class="seq-sheen"></div>
           <span class="seq-badge">${group.month}月 · ${idx + 1} / ${n}</span>
         `;
 
         const img = card.querySelector("img");
-                // 預設先用 4:3 佔位，等照片載入完成後自動切換成真實直向或橫向比例
-        const ratioRecord = { card, deck, ratio: 4 / 3 };
+        const ratioRecord = { card, deck, ratio: initialRatio };
         cardRatios.push(ratioRecord);
 
-        const applyNaturalRatio = () => {
-          if (img.naturalWidth && img.naturalHeight) {
-            ratioRecord.ratio = img.naturalWidth / img.naturalHeight;
-            fitCardSize(card, deck, ratioRecord.ratio);
-          }
+        const loaderRecord = {
+          card,
+          img,
+          deck,
+          ratioRecord,
+          primarySrc,
+          fallbackSrc: photo.src,
+          month: group.month,
+          idx,
+          total: n,
+          state: "idle",
+          triedFallback: false
         };
-
-        img.addEventListener("load", applyNaturalRatio);
-        if (img.complete && img.naturalWidth) applyNaturalRatio();
-
-        img.addEventListener("error", () => {
-          card.innerHTML = `
-            <div class="photo-placeholder">
-              <div style="font-size:2rem;">📷 🐾</div>
-              <div>請將照片放入以下路徑：</div>
-              <code>${photo.src}</code>
-            </div>
-            <div class="seq-sheen"></div>
-            <span class="seq-badge">${group.month}月 · ${idx + 1} / ${n}</span>
-          `;
-        });
+        loaders.push(loaderRecord);
+        allCardLoaders.push(loaderRecord);
 
         card.addEventListener("click", () => openLightbox(globalIdx));
         deck.appendChild(card);
@@ -1202,6 +1412,8 @@
         dot.className = "stage-dot";
         dot.setAttribute("aria-label", `跳至第 ${idx + 1} 張`);
         dot.addEventListener("click", () => {
+          jumpSuppressUntil = performance.now() + 550;
+          prioritizeMonth(monthIdx, idx);
           const scrollable = track.offsetHeight - window.innerHeight;
           const targetProgress = n > 1 ? idx / (n - 1) : 0;
           const targetY = track.offsetTop + targetProgress * scrollable;
@@ -1217,14 +1429,18 @@
 
       stageControllers.push({
         month: group.month,
+        monthIdx,
         photos: group.photos,
         track,
+        deck,
         cards,
         dots,
+        loaders,
         capText,
         capDate,
         pill,
-        lastActiveIdx: -1
+        lastActiveIdx: -1,
+        isNear: null
       });
     });
 
@@ -1322,13 +1538,26 @@
       }
 
       // 各月份圖片序列逐張滾動驅動
+      let activeStageCtrl = null;
       stageControllers.forEach((ctrl) => {
         const rect = ctrl.track.getBoundingClientRect();
         const inView = rect.top <= vh * 0.45 && rect.bottom >= vh * 0.45;
         ctrl.pill.classList.toggle("active", inView);
+        if (inView) activeStageCtrl = ctrl;
 
-        // 僅在視窗附近更新，確保手機端極致省電順暢
-        if (rect.bottom < -vh || rect.top > vh * 2) return;
+        // 僅在視窗附近更新並啟用合成層，確保手機端極致省電順暢
+        const isNear = rect.bottom >= -vh && rect.top <= vh * 2;
+        if (!isNear) {
+          if (ctrl.isNear !== false) {
+            ctrl.isNear = false;
+            ctrl.deck.style.visibility = "hidden";
+          }
+          return;
+        }
+        if (ctrl.isNear !== true) {
+          ctrl.isNear = true;
+          ctrl.deck.style.visibility = "visible";
+        }
 
         const scrollable = Math.max(1, ctrl.track.offsetHeight - vh);
         const progress = clamp(-rect.top / scrollable, 0, 1);
@@ -1342,40 +1571,46 @@
           const img = card.querySelector("img");
 
           if (delta <= -1) {
-            card.style.opacity = "0";
-            card.style.pointerEvents = "none";
-            card.style.transform = "translate3d(0, 64px, 0) scale(0.92)";
-            card.style.clipPath = "inset(100% 0% 0% 0% round 28px)";
-            card.style.filter = "none";
+            if (card._state !== "before") {
+              card._state = "before";
+              card.style.visibility = "hidden";
+              card.style.opacity = "0";
+              card.style.pointerEvents = "none";
+            }
           } else if (delta < 0) {
             // 進場中：Apple 遮罩向上展開 + 立體放大 + 反光掃過
+            card._state = "active";
             const t = 1 + delta; // 0 -> 1
             const ease = 1 - Math.pow(1 - t, 3);
             const maskTop = (1 - ease) * 100;
+            card.style.visibility = "visible";
             card.style.opacity = `${clamp(ease * 1.15, 0, 1)}`;
             card.style.pointerEvents = t > 0.5 ? "auto" : "none";
             card.style.transform = `translate3d(0, ${(1 - ease) * 44}px, 0) scale(${0.93 + 0.07 * ease})`;
             card.style.clipPath = `inset(${maskTop}% 0% 0% 0% round 28px)`;
-            card.style.filter = "none";
             if (img) img.style.transform = `scale(${1.12 - 0.12 * ease})`;
             if (sheen) {
               sheen.style.opacity = `${Math.sin(ease * Math.PI) * 0.9}`;
               sheen.style.transform = `translate3d(${(ease - 0.5) * 120}%, 0, 0)`;
             }
           } else if (delta <= 1) {
-            // 主角停留 -> 隨下一張覆蓋而向後景深縮退
+            // 主角停留 -> 隨下一張覆蓋而向後景深縮退（免除高耗能 blur 濾鏡）
+            card._state = "active";
             const t = delta; // 0 -> 1
+            card.style.visibility = "visible";
             card.style.opacity = `${1 - t * 0.88}`;
             card.style.pointerEvents = t < 0.5 ? "auto" : "none";
             card.style.transform = `translate3d(0, ${-t * 28}px, 0) scale(${1 - t * 0.09})`;
             card.style.clipPath = "inset(0% 0% 0% 0% round 28px)";
-            card.style.filter = `blur(${t * 5}px)`;
             if (img) img.style.transform = "scale(1)";
             if (sheen) sheen.style.opacity = "0";
           } else {
-            card.style.opacity = "0";
-            card.style.pointerEvents = "none";
-            card.style.filter = "none";
+            if (card._state !== "after") {
+              card._state = "after";
+              card.style.visibility = "hidden";
+              card.style.opacity = "0";
+              card.style.pointerEvents = "none";
+            }
           }
         });
 
@@ -1387,6 +1622,10 @@
           ctrl.dots.forEach((d, idx) => d.classList.toggle("active", idx === activeIdx));
         }
       });
+
+      if (activeStageCtrl && performance.now() > jumpSuppressUntil) {
+        prioritizeMonth(activeStageCtrl.monthIdx, Math.max(0, activeStageCtrl.lastActiveIdx));
+      }
     }
 
     window.addEventListener("scroll", () => {
@@ -1396,15 +1635,27 @@
       }
     }, { passive: true });
 
-    // 初始化畫面
+    // 初始化畫面與首月預載
     refitAllCards();
     updateAllAnimations();
+    prioritizeMonth(0, 0);
 
     // 4. 全螢幕燈箱
     const lightbox = document.getElementById("lightbox");
     const lbImg = document.getElementById("lightboxImg");
     const lbCaption = document.getElementById("lightboxCaption");
     let currentIndex = 0;
+
+    function preloadLightboxNeighbors(idx) {
+      if (saveData || flatPhotos.length < 2) return;
+      const prev = flatPhotos[(idx - 1 + flatPhotos.length) % flatPhotos.length];
+      const next = flatPhotos[(idx + 1) % flatPhotos.length];
+      [prev, next].forEach((p) => {
+        const pre = new Image();
+        pre.decoding = "async";
+        pre.src = p.optSrc || p.src;
+      });
+    }
 
     function openLightbox(index) {
       currentIndex = index;
@@ -1414,8 +1665,15 @@
 
     function updateLightbox() {
       const item = flatPhotos[currentIndex];
-      lbImg.src = item.src;
+      const preferred = item.optSrc || item.src;
+      lbImg.onerror = () => {
+        if (lbImg.src && !lbImg.src.endsWith(item.src)) {
+          lbImg.src = item.src;
+        }
+      };
+      lbImg.src = preferred;
       lbCaption.textContent = `${item.monthTitle} · ${item.caption} (${item.date})`;
+      preloadLightboxNeighbors(currentIndex);
     }
 
     document.getElementById("lbPrev").onclick = () => {
